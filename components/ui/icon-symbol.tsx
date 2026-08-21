@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 // Fallback for using MaterialIcons on Android and web.
 
 import MaterialIcons from '@expo/vector-icons/MaterialIcons';
@@ -37,5 +39,6 @@ export function IconSymbol({
   style?: StyleProp<TextStyle>;
   weight?: SymbolWeight;
 }) {
+posthog.capture('fn_iconsymbol')
   return <MaterialIcons color={color} size={size} name={MAPPING[name]} style={style} />;
 }

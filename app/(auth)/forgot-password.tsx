@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Forgot Password Screen - Step 1
  * 
@@ -29,6 +31,7 @@ import { DEFAULT_COUNTRY, type Country } from '@/constants/countries';
 import { sendOtp } from '@/lib/otp-service';
 
 export default function ForgotPasswordScreen() {
+posthog.capture('fn_forgotpasswordscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
 
@@ -42,6 +45,7 @@ export default function ForgotPasswordScreen() {
   const phoneRef = useRef<TextInput>(null);
 
   const validateForm = (): boolean => {
+posthog.capture('fn_validateform')
     if (!phone.trim()) {
       setError('Phone number is required');
       return false;
@@ -54,6 +58,7 @@ export default function ForgotPasswordScreen() {
   };
 
   const handleGetOtp = async () => {
+posthog.capture('fn_handlegetotp')
     if (!validateForm()) return;
 
     setIsLoading(true);
@@ -87,6 +92,7 @@ export default function ForgotPasswordScreen() {
   };
 
   const handleBack = () => {
+posthog.capture('fn_handleback')
     router.back();
   };
 
@@ -184,6 +190,7 @@ export default function ForgotPasswordScreen() {
                     placeholder="98765 43210"
                     value={phone}
                     onChangeText={(text) => {
+posthog.capture('fn_forgot_password_l186')
                       setPhone(text);
                       setError('');
                     }}

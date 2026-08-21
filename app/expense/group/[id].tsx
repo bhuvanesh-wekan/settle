@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Grouped Expense Detail Screen
  *
@@ -25,6 +27,7 @@ import type { CurrencyCode } from '@/types';
 import { CURRENCIES } from '@/types/database';
 
 export default function ExpenseGroupDetailScreen() {
+posthog.capture('fn_expensegroupdetailscreen')
   const { id } = useLocalSearchParams<{ id: string }>();
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
@@ -52,6 +55,7 @@ export default function ExpenseGroupDetailScreen() {
     `${CURRENCIES[currency].symbol}${value.toFixed(2)}`;
 
   const handleEdit = () => {
+posthog.capture('fn_handleedit')
     if (!expenseGroup) return;
     router.push({
       pathname: '/add-expense',
@@ -60,6 +64,7 @@ export default function ExpenseGroupDetailScreen() {
   };
 
   const handleDelete = () => {
+posthog.capture('fn_handledelete')
     hapticHeavy();
     Alert.alert(
       'Delete Grouped Expense',
@@ -70,6 +75,7 @@ export default function ExpenseGroupDetailScreen() {
           text: 'Delete',
           style: 'destructive',
           onPress: async () => {
+posthog.capture('fn_onpress')
             setIsDeleting(true);
             const success = await deleteExpenseGroup();
             setIsDeleting(false);

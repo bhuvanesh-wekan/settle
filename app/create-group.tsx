@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Create Group Screen
  * 
@@ -41,11 +43,13 @@ import type { EnrichedContact } from '@/hooks/use-enriched-contacts';
 // Utility functions
 
 const formatPhoneLabel = (label?: string) => {
+posthog.capture('fn_formatphonelabel')
   if (!label) return '';
   return label.charAt(0).toUpperCase() + label.slice(1).toLowerCase();
 };
 
 export default function CreateGroupScreen() {
+posthog.capture('fn_creategroupscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const { createGroup } = useGroups();
@@ -53,6 +57,7 @@ export default function CreateGroupScreen() {
 
   // Block if offline
   useEffect(() => {
+posthog.capture('fn_create_group_l55')
     if (!isOnline) {
       Alert.alert(
         'No Connection',
@@ -64,6 +69,7 @@ export default function CreateGroupScreen() {
 
   // Track screen view and group creation started
   useEffect(() => {
+posthog.capture('fn_create_group_l66')
     Analytics.trackScreen('create_group');
     Analytics.track(GROUP_EVENTS.CREATE_GROUP_STARTED);
   }, []);
@@ -75,6 +81,7 @@ export default function CreateGroupScreen() {
   // same pattern as add-expense. Closing it without selecting is fine —
   // the form stays and they can tap + any time to reopen.
   useEffect(() => {
+posthog.capture('fn_create_group_l77')
     const timer = setTimeout(() => bottomSheetRef.current?.expand(), 150);
     return () => clearTimeout(timer);
   }, []);
@@ -95,21 +102,26 @@ export default function CreateGroupScreen() {
   // Track if initial animations have played
   const hasAnimated = useRef(false);
   useEffect(() => {
+posthog.capture('fn_create_group_l97')
     hasAnimated.current = true;
   }, []);
 
   const handleClose = () => {
+posthog.capture('fn_handleclose')
 posthog.capture('create_a_group')
     router.back();
   };
 
   const handleOpenBottomSheet = () => {
+posthog.capture('fn_handleopenbottomsheet')
     bottomSheetRef.current?.expand();
   };
 
   const handleToggleContact = useCallback((contact: EnrichedContact) => {
+posthog.capture('fn_create_group_l110')
     hapticSelection();
     setSelectedContacts(prev => {
+posthog.capture('fn_create_group_l112')
       const isSelected = prev.some(c => c.id === contact.id);
       if (isSelected) {
         return prev.filter(c => c.id !== contact.id);
@@ -120,6 +132,7 @@ posthog.capture('create_a_group')
   }, []);
 
   const handleTakePhoto = async () => {
+posthog.capture('fn_handletakephoto')
     hapticSelection();
     const uri = await pickImageFromCamera();
     if (uri) {
@@ -128,6 +141,7 @@ posthog.capture('create_a_group')
   };
 
   const handleChooseFromLibrary = async () => {
+posthog.capture('fn_handlechoosefromlibrary')
     hapticSelection();
     const uri = await pickImageFromLibrary();
     if (uri) {
@@ -136,11 +150,13 @@ posthog.capture('create_a_group')
   };
 
   const handleRemovePhoto = () => {
+posthog.capture('fn_handleremovephoto')
     hapticSelection();
     setGroupImageUri(null);
   };
 
   const handleGroupImagePress = () => {
+posthog.capture('fn_handlegroupimagepress')
     const hasImage = !!groupImageUri;
     
     if (Platform.OS === 'ios') {
@@ -153,6 +169,7 @@ posthog.capture('create_a_group')
           destructiveButtonIndex: hasImage ? 3 : undefined,
         },
         (buttonIndex) => {
+posthog.capture('fn_create_group_l155')
           if (buttonIndex === 1) {
             handleTakePhoto();
           } else if (buttonIndex === 2) {
@@ -182,6 +199,7 @@ posthog.capture('create_a_group')
   };
 
   const handleSubmit = async () => {
+posthog.capture('fn_handlesubmit')
     const newErrors: Record<string, string> = {};
 
     if (!groupName.trim()) {
@@ -201,6 +219,7 @@ posthog.capture('create_a_group')
 
     try {
       const members = selectedContacts.map(contact => {
+posthog.capture('fn_create_group_l203')
         let phone = contact.phone;
         if (!phone.startsWith('+')) {
           phone = `+91${phone.replace(/^0/, '')}`;
@@ -240,6 +259,7 @@ posthog.capture('create_a_group')
 
   // Create a stable set for O(1) lookup
   const selectedIds = useMemo(() => {
+posthog.capture('fn_create_group_l242')
     return new Set(selectedContacts.map(c => c.id));
   }, [selectedContacts]);
 

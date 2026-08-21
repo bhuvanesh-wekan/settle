@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Friend Detail Screen
  * 
@@ -47,6 +49,7 @@ type FriendActivityItem =
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function FriendDetailScreen() {
+posthog.capture('fn_frienddetailscreen')
   const params = useLocalSearchParams<{ id: string; name?: string }>();
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
@@ -83,6 +86,7 @@ export default function FriendDetailScreen() {
   // ─── Flat activity data array for FlashList ───────────────────────────────
 
   const activityItems = useMemo<FriendActivityItem[]>(() => {
+posthog.capture('fn_id_l85')
     const items: FriendActivityItem[] = [];
 
     if (isFullySettled) {
@@ -92,7 +96,9 @@ export default function FriendDetailScreen() {
     }
 
     olderPhases.forEach((phase, phaseIdx) => {
+posthog.capture('fn_id_l94')
       phase.forEach((tx, txIdx) => {
+posthog.capture('fn_id_l95')
         items.push({ kind: 'transaction', data: tx, listIndex: currentPhase.length + phaseIdx * 100 + txIdx });
       });
     });
@@ -109,16 +115,19 @@ export default function FriendDetailScreen() {
   }, [currentPhase, olderPhases, isFullySettled, hasMoreOlder, isLoading]);
 
   const onRefresh = useCallback(async () => {
+posthog.capture('fn_id_l111')
     setRefreshing(true);
     await refresh();
     setRefreshing(false);
   }, [refresh]);
 
   const handleBack = () => {
+posthog.capture('fn_handleback')
     router.back();
   };
 
   const handleAddExpense = () => {
+posthog.capture('fn_handleaddexpense')
 posthog.capture('create_an_expense')
     if (!isOnline) {
       hapticWarning();
@@ -137,6 +146,7 @@ posthog.capture('create_an_expense')
   };
 
   const handleSettleUp = () => {
+posthog.capture('fn_handlesettleup')
     if (!isOnline) {
       hapticWarning();
       Alert.alert(
@@ -159,18 +169,21 @@ posthog.capture('create_an_expense')
   };
 
   const handleGroupPress = (groupId: string) => {
+posthog.capture('fn_handlegrouppress')
     hapticLight();
     router.push(`/group/${groupId}`);
   };
 
 
   const formatBalance = (balance: number, currency: string = 'INR') => {
+posthog.capture('fn_formatbalance')
     const currencyInfo = CURRENCIES[currency as keyof typeof CURRENCIES] || CURRENCIES.INR;
     const absBalance = Math.abs(balance).toFixed(2);
     return `${currencyInfo.symbol}${absBalance}`;
   };
 
   const formatDate = (dateString: string) => {
+posthog.capture('fn_formatdate')
     const date = new Date(dateString);
     const now = new Date();
     const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
@@ -187,6 +200,7 @@ posthog.capture('create_an_expense')
   };
 
   const formatSettlementDate = (dateString: string) => {
+posthog.capture('fn_formatsettlementdate')
     const date = new Date(dateString);
     const now = new Date();
     return date.toLocaleDateString('en-IN', {
@@ -197,18 +211,21 @@ posthog.capture('create_an_expense')
   };
 
   const getBalanceColor = (balance: number) => {
+posthog.capture('fn_getbalancecolor')
     if (balance > 0) return colors.success;
     if (balance < 0) return colors.error;
     return secondaryTextColor;
   };
 
   const getBalanceText = (balance: number) => {
+posthog.capture('fn_getbalancetext')
     if (balance > 0) return 'owes you';
     if (balance < 0) return 'you owe';
     return 'All settled up';
   };
 
   const renderGroupCard = (groupBalance: GroupBalance, index: number) => {
+posthog.capture('fn_rendergroupcard')
     return (
       <MotiView
         key={groupBalance.group_id}
@@ -246,6 +263,7 @@ posthog.capture('create_an_expense')
   };
 
   const handleTransactionPress = (item: FriendTransaction) => {
+posthog.capture('fn_handletransactionpress')
     if (item.type === 'expense') {
       hapticLight();
       router.push(`/expense/${item.id}`);
@@ -258,6 +276,7 @@ posthog.capture('create_an_expense')
   };
 
   const handleSettlementPress = (item: FriendTransaction) => {
+posthog.capture('fn_handlesettlementpress')
     if (item.type !== 'settlement') return;
     if (!isOnline) {
       hapticWarning();
@@ -276,6 +295,7 @@ posthog.capture('create_an_expense')
   };
 
   const handleCloseEditSheet = useCallback(() => {
+posthog.capture('fn_id_l278')
     editSheetRef.current?.close();
     setEditingSettlement(null);
     setEditAmount('');
@@ -283,6 +303,7 @@ posthog.capture('create_an_expense')
   }, []);
 
   const handleUpdateSettlement = async () => {
+posthog.capture('fn_handleupdatesettlement')
     if (!editingSettlement) return;
     const amountNum = parseFloat(editAmount);
     if (isNaN(amountNum) || amountNum <= 0) {
@@ -306,6 +327,7 @@ posthog.capture('create_an_expense')
   };
 
   const renderTransactionItem = (item: FriendTransaction, index: number) => {
+posthog.capture('fn_rendertransactionitem')
     const isPositive = item.amount > 0;
     const isSettlement = item.type === 'settlement';
     const friendName = friend?.user.name || params.name || 'Friend';
@@ -455,6 +477,7 @@ posthog.capture('create_an_expense')
   ), [loadOlderPhase, isLoadingOlder]);
 
   const renderFullySettledState = useCallback((showViewHistory: boolean) => {
+posthog.capture('fn_id_l457')
     const friendName = friend?.user.name || params.name || 'Friend';
     return (
       <MotiView
@@ -528,6 +551,7 @@ posthog.capture('create_an_expense')
   ), [cardBg]);
 
   const renderFriendActivityItem = useCallback(({ item }: { item: FriendActivityItem }) => {
+posthog.capture('fn_id_l530')
     if (item.kind === 'transaction') return renderTransactionItem(item.data, item.listIndex);
     if (item.kind === 'view_older') return renderViewOlderButton();
     if (item.kind === 'fully_settled') return renderFullySettledState(item.showViewHistory);
@@ -536,6 +560,7 @@ posthog.capture('create_an_expense')
   }, [renderTransactionItem, renderViewOlderButton, renderFullySettledState, renderEmptyTransactions]);
 
   const renderListHeader = useCallback(() => {
+posthog.capture('fn_id_l538')
     const friendName = friend?.user.name || params.name || 'Friend';
     const balance = friend?.total_balance || 0;
     const balanceColor = getBalanceColor(balance);
@@ -755,6 +780,7 @@ posthog.capture('create_an_expense')
           data={activityItems}
           renderItem={renderFriendActivityItem}
           keyExtractor={(item, index) => {
+posthog.capture('fn_id_l757')
             if (item.kind === 'transaction') return item.data.id;
             if (item.kind === 'view_older') return 'view-older';
             if (item.kind === 'fully_settled') return 'fully-settled';

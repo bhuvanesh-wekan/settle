@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Profile Screen
  * 
@@ -34,6 +36,7 @@ import { deleteImage, getPathFromUrl, pickImageFromCamera, pickImageFromLibrary,
 import { CURRENCIES, type CurrencyCode } from '@/types/database';
 
 export default function ProfileScreen() {
+posthog.capture('fn_profilescreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const insets = useSafeAreaInsets();
@@ -60,12 +63,14 @@ export default function ProfileScreen() {
 
   // Initialize name from user data
   useEffect(() => {
+posthog.capture('fn_profile_l62')
     const userName = user?.name || authUser?.user_metadata?.name || '';
     setName(userName);
   }, [user, authUser]);
 
   // Exit edit mode when going offline
   useEffect(() => {
+posthog.capture('fn_profile_l68')
     if (!isOnline && isEditingName) {
       setIsEditingName(false);
       // Reset name to original
@@ -75,6 +80,7 @@ export default function ProfileScreen() {
   }, [isOnline, isEditingName, user, authUser]);
 
   const handleEditName = () => {
+posthog.capture('fn_handleeditname')
     if (!isOnline) {
       hapticWarning();
       Alert.alert(
@@ -90,6 +96,7 @@ export default function ProfileScreen() {
   };
 
   const handleCancelNameEdit = () => {
+posthog.capture('fn_handlecancelnameedit')
     setIsEditingName(false);
     setError('');
     // Reset name to original
@@ -98,6 +105,7 @@ export default function ProfileScreen() {
   };
 
   const handleSaveName = async () => {
+posthog.capture('fn_handlesavename')
     if (!isOnline) {
       hapticWarning();
       Alert.alert(
@@ -141,6 +149,7 @@ export default function ProfileScreen() {
   };
 
   const handlePhotoUpload = async (uri: string) => {
+posthog.capture('fn_handlephotoupload')
     if (!authUser) return;
     
     setIsUploadingPhoto(true);
@@ -171,6 +180,7 @@ export default function ProfileScreen() {
   };
 
   const handleTakePhoto = async () => {
+posthog.capture('fn_handletakephoto')
     // Double-check offline status (user might have gone offline while action sheet was open)
     if (!isOnline) {
       hapticWarning();
@@ -189,6 +199,7 @@ export default function ProfileScreen() {
   };
 
   const handleChooseFromLibrary = async () => {
+posthog.capture('fn_handlechoosefromlibrary')
     // Double-check offline status (user might have gone offline while action sheet was open)
     if (!isOnline) {
       hapticWarning();
@@ -207,6 +218,7 @@ export default function ProfileScreen() {
   };
 
   const handleRemovePhoto = async () => {
+posthog.capture('fn_handleremovephoto')
     if (!user?.avatar_url) return;
     
     if (!isOnline) {
@@ -248,6 +260,7 @@ export default function ProfileScreen() {
   };
 
   const handleChangePhoto = () => {
+posthog.capture('fn_handlechangephoto')
     if (isUploadingPhoto) return;
     
     if (!isOnline) {
@@ -272,6 +285,7 @@ export default function ProfileScreen() {
           destructiveButtonIndex: hasPhoto ? 3 : undefined,
         },
         (buttonIndex) => {
+posthog.capture('fn_profile_l274')
           // Double-check offline status before executing (user might have gone offline while sheet was open)
           if (!isOnline && buttonIndex > 0 && buttonIndex !== 3) {
             hapticWarning();
@@ -298,6 +312,7 @@ export default function ProfileScreen() {
         { 
           text: 'Take Photo', 
           onPress: () => {
+posthog.capture('fn_onpress')
             // Double-check offline status (user might have gone offline while dialog was open)
             if (!isOnline) {
               hapticWarning();
@@ -314,6 +329,7 @@ export default function ProfileScreen() {
         { 
           text: 'Choose from Library', 
           onPress: () => {
+posthog.capture('fn_onpress_l316')
             // Double-check offline status (user might have gone offline while dialog was open)
             if (!isOnline) {
               hapticWarning();
@@ -342,6 +358,7 @@ export default function ProfileScreen() {
   };
 
   const handleLogout = () => {
+posthog.capture('fn_handlelogout')
     Alert.alert(
       'Sign Out',
       'Are you sure you want to sign out?',
@@ -351,6 +368,7 @@ export default function ProfileScreen() {
           text: 'Sign Out', 
           style: 'destructive',
           onPress: async () => {
+posthog.capture('fn_onpress_l353')
             await signOut();
           },
         },
@@ -359,6 +377,7 @@ export default function ProfileScreen() {
   };
 
   const handleThemeChange = () => {
+posthog.capture('fn_handlethemechange')
     hapticSelection();
     const options: ThemeMode[] = ['system', 'light', 'dark'];
     const labels = ['System Default', 'Light', 'Dark'];
@@ -372,6 +391,7 @@ export default function ProfileScreen() {
           title: 'Choose Theme',
         },
         (buttonIndex) => {
+posthog.capture('fn_profile_l374')
           if (buttonIndex > 0) {
             setThemeMode(options[buttonIndex - 1]);
           }
@@ -393,6 +413,7 @@ export default function ProfileScreen() {
   };
 
   const handleCurrencyChange = () => {
+posthog.capture('fn_handlecurrencychange')
     hapticLight();
     Alert.alert(
       'Coming Soon',
@@ -412,11 +433,13 @@ export default function ProfileScreen() {
   // };
 
   const handleAbout = () => {
+posthog.capture('fn_handleabout')
     hapticLight();
     router.push('/settings/about');
   };
 
   const getThemeLabel = () => {
+posthog.capture('fn_getthemelabel')
     switch (themeMode) {
       case 'system': return 'System';
       case 'light': return 'Light';
@@ -425,6 +448,7 @@ export default function ProfileScreen() {
   };
 
   const getCurrencyLabel = () => {
+posthog.capture('fn_getcurrencylabel')
     const currency = CURRENCIES[defaultCurrency];
     return currency ? `${currency.symbol} ${defaultCurrency}` : defaultCurrency;
   };
@@ -435,6 +459,7 @@ export default function ProfileScreen() {
 
   // Format phone for display
   const formatPhone = (phone: string) => {
+posthog.capture('fn_formatphone')
     if (phone.startsWith('+')) {
       const countryCode = phone.slice(0, 3);
       const number = phone.slice(3);
