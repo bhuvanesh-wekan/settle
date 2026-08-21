@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Group Detail Screen
  *
@@ -39,11 +41,13 @@ import type { GroupCheckpoint } from '@/types';
 import { hapticLight, hapticWarning } from '@/lib/haptics';
 
 const formatCurrency = (amount: number, currency: string = 'INR') => {
+posthog.capture('fn_formatcurrency')
   const symbols: Record<string, string> = { INR: '₹', USD: '$', EUR: '€', GBP: '£' };
   return `${symbols[currency] || currency}${Math.abs(amount).toFixed(2)}`;
 };
 
 const formatDate = (dateStr: string) => {
+posthog.capture('fn_formatdate')
   const date = new Date(dateStr);
   const now = new Date();
   const diffDays = Math.floor((now.getTime() - date.getTime()) / (1000 * 60 * 60 * 24));
@@ -59,6 +63,7 @@ const formatDate = (dateStr: string) => {
 };
 
 const formatCheckpointDate = (dateStr: string) => {
+posthog.capture('fn_formatcheckpointdate')
   const date = new Date(dateStr);
   const today = new Date();
   return date.toLocaleDateString('en-IN', {
@@ -69,6 +74,7 @@ const formatCheckpointDate = (dateStr: string) => {
 };
 
 export default function GroupDetailScreen() {
+posthog.capture('fn_groupdetailscreen')
   const { id } = useLocalSearchParams<{ id: string }>();
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
@@ -99,18 +105,21 @@ export default function GroupDetailScreen() {
   const handleBack = useCallback(() => router.back(), []);
 
   const handleRefresh = useCallback(async () => {
+posthog.capture('fn_index_l101')
     await Promise.all([refreshGroup(), refreshPhases()]);
   }, [refreshGroup, refreshPhases]);
 
   // Refetch immediately when returning from settings (e.g. after archiving)
   useFocusEffect(
     useCallback(() => {
+posthog.capture('fn_index_l107')
       refreshGroup();
       refreshPhases();
     }, [refreshGroup, refreshPhases])
   );
 
   const handleAddExpense = useCallback(() => {
+posthog.capture('fn_index_l113')
     if (!isOnline) {
       hapticWarning();
       Alert.alert('No Connection', 'Adding expenses requires an internet connection.', [{ text: 'OK' }]);
@@ -121,21 +130,25 @@ export default function GroupDetailScreen() {
   }, [isOnline, id]);
 
   const handleSettings = useCallback(() => {
+posthog.capture('fn_index_l123')
     hapticLight();
     router.push(`/group/${id}/settings`);
   }, [id]);
 
   const handleExpensePress = useCallback((expenseId: string) => {
+posthog.capture('fn_index_l128')
     hapticLight();
     router.push(`/expense/${expenseId}`);
   }, []);
 
   const handleGroupPress = useCallback((expenseGroupId: string) => {
+posthog.capture('fn_index_l133')
     hapticLight();
     router.push(`/expense/group/${expenseGroupId}`);
   }, []);
 
   const handleRemoveCheckpoint = useCallback((checkpoint: GroupCheckpoint) => {
+posthog.capture('fn_index_l138')
     hapticLight();
     Alert.alert(
       'Remove checkpoint?',
@@ -146,6 +159,7 @@ export default function GroupDetailScreen() {
           text: 'Remove',
           style: 'destructive',
           onPress: async () => {
+posthog.capture('fn_onpress')
             const ok = await removeCheckpoint(checkpoint.id);
             if (!ok) Alert.alert('Error', 'Failed to remove checkpoint. Try again.');
           },
@@ -156,14 +170,17 @@ export default function GroupDetailScreen() {
 
   const settleSheetRef = useRef<BottomSheet>(null);
   const handleSettleUp = useCallback(() => {
+posthog.capture('fn_index_l158')
     hapticLight();
     settleSheetRef.current?.expand();
   }, []);
 
   // Sort phase-aware balances — current user first, then descending net balance
   const sortedBalances = useMemo(() => {
+posthog.capture('fn_index_l164')
     if (!currentPhaseBalances.length) return [];
     return [...currentPhaseBalances].sort((a, b) => {
+posthog.capture('fn_index_l166')
       if (a.user.id === user?.id) return -1;
       if (b.user.id === user?.id) return 1;
       return b.net_balance - a.net_balance;
@@ -174,6 +191,7 @@ export default function GroupDetailScreen() {
 
   const renderExpenseItem = useCallback(
     ({ item: expense, index }: { item: ExpenseListItemWithStatus; index: number }) => {
+posthog.capture('fn_index_l176')
       const isYou = expense.you_paid;
       const notIncluded = expense.your_share === 0;
       const yourShareAmount = expense.your_share;
@@ -241,6 +259,7 @@ export default function GroupDetailScreen() {
 
   const renderGroupItem = useCallback(
     ({ item: group, index }: { item: ExpenseGroupListItemWithStatus; index: number }) => {
+posthog.capture('fn_index_l243')
       const isYou = group.you_paid;
       const notIncluded = group.your_share === 0;
       const yourShareAmount = group.your_share;
@@ -339,6 +358,7 @@ export default function GroupDetailScreen() {
         <View style={styles.viewOlderContainer}>
           <Pressable
             onPress={() => { hapticLight(); loadOlderPhase(); }}
+posthog.capture('fn_index_l341')
           >
             {({ pressed }) => (
               <MotiView
@@ -376,6 +396,7 @@ export default function GroupDetailScreen() {
           {showViewOlder && (
             <Pressable
               onPress={() => { hapticLight(); loadOlderPhase(); }}
+posthog.capture('fn_index_l378')
               style={{ marginTop: 12 }}
             >
               {({ pressed }) => (
@@ -406,6 +427,7 @@ export default function GroupDetailScreen() {
       >
         <Pressable
           onPress={() => { if (!isFetching) { hapticLight(); loadMoreExpenses(); } }}
+posthog.capture('fn_index_l408')
           style={({ pressed }) => [styles.viewOlderButton, { opacity: isFetching || pressed ? 0.5 : 1 }]}
           disabled={isFetching}
         >
@@ -420,6 +442,7 @@ export default function GroupDetailScreen() {
 
   const renderActivityItem = useCallback(
     ({ item, index }: { item: ActivityListItem; index: number }) => {
+posthog.capture('fn_index_l422')
       if (item.kind === 'checkpoint') return renderCheckpointDivider(item.data, index);
       if (item.kind === 'view_older') return renderViewOlderButton(index);
       if (item.kind === 'all_archived') return renderAllArchivedCard(item.showViewOlder, index);
@@ -611,6 +634,7 @@ export default function GroupDetailScreen() {
           data={activityData}
           renderItem={renderActivityItem}
           keyExtractor={(item, index) => {
+posthog.capture('fn_index_l613')
             if (item.kind === 'expense') return item.data.id;
             if (item.kind === 'checkpoint') return `cp-${item.data.id}`;
             if (item.kind === 'all_archived') return 'all-archived';

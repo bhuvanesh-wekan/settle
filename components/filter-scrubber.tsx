@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * FilterScrubber
  *
@@ -71,6 +73,7 @@ const COLLAPSED_H = 38;
 const EXPANDED_H  = 56;
 
 function getMetrics(count: number) {
+posthog.capture('fn_getmetrics')
   const expandedW  = Math.min(SCREEN_W - 48, Math.max(280, count * 90));
   const collapsedW = count * 34 + 24;
   const itemW      = expandedW / count;
@@ -90,6 +93,7 @@ function FilterDot({
   expanded: Animated.SharedValue<number>;
   pulse: Animated.SharedValue<number>;
 }) {
+posthog.capture('fn_filterdot')
   const dotSize  = isActive ? 13 : 8;
   const glowSize = dotSize + 10;
 
@@ -137,6 +141,7 @@ function FilterItem({
   expanded: Animated.SharedValue<number>;
   itemW: number;
 }) {
+posthog.capture('fn_filteritem')
   const animStyle = useAnimatedStyle(() => ({
     opacity: interpolate(expanded.value, [0.55, 1], [0, 1]),
   }));
@@ -173,6 +178,7 @@ function ActiveHighlight({
   highlightX: Animated.SharedValue<number>;
   itemW: number;
 }) {
+posthog.capture('fn_activehighlight')
   const style = useAnimatedStyle(() => ({
     opacity: interpolate(expanded.value, [0.5, 1], [0, 1]),
     transform: [{ translateX: highlightX.value + 4 }],
@@ -198,6 +204,7 @@ export function FilterScrubber({
   visible,
   isDark,
 }: FilterScrubberProps) {
+posthog.capture('fn_filterscrubber')
   const { expandedW, collapsedW, itemW } = getMetrics(filters.length);
   const maxIdx = filters.length - 1;
 
@@ -212,10 +219,12 @@ export function FilterScrubber({
   const collapseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+posthog.capture('fn_filter_scrubber_l214')
     visibleSV.value = withSpring(visible ? 1 : 0, { damping: 28, stiffness: 180 });
   }, [visible]);
 
   useEffect(() => {
+posthog.capture('fn_filter_scrubber_l218')
     pulse.value = 0;
     pulse.value = withRepeat(
       withSequence(
@@ -228,11 +237,13 @@ export function FilterScrubber({
   }, [activeFilter]);
 
   useEffect(() => {
+posthog.capture('fn_filter_scrubber_l230')
     highlightX.value = activeIdx * itemW;
     lastIdx.current  = activeIdx;
   }, [activeIdx, itemW]);
 
   const clearCollapse = useCallback(() => {
+posthog.capture('fn_filter_scrubber_l235')
     if (collapseTimer.current) {
       clearTimeout(collapseTimer.current);
       collapseTimer.current = null;
@@ -240,14 +251,17 @@ export function FilterScrubber({
   }, []);
 
   const scheduleCollapse = useCallback(() => {
+posthog.capture('fn_filter_scrubber_l242')
     clearCollapse();
     collapseTimer.current = setTimeout(() => {
+posthog.capture('fn_filter_scrubber_l244')
       expanded.value = withSpring(0, { damping: 32, stiffness: 250 });
     }, 500);
   }, [clearCollapse]);
 
   const handleFilterChange = useCallback(
     (idx: number) => {
+posthog.capture('fn_filter_scrubber_l250')
       if (idx !== lastIdx.current) {
         lastIdx.current = idx;
         onFilterChange(filters[idx].key);
@@ -260,6 +274,7 @@ export function FilterScrubber({
   const panGesture = Gesture.Pan()
     .minDistance(0)
     .onBegin((e) => {
+posthog.capture('fn_filter_scrubber_l262')
       runOnJS(clearCollapse)();
       expanded.value = withSpring(1, { damping: 32, stiffness: 300 });
       const leftEdge = (SCREEN_W - expandedW) / 2;
@@ -268,12 +283,14 @@ export function FilterScrubber({
       runOnJS(handleFilterChange)(idx);
     })
     .onUpdate((e) => {
+posthog.capture('fn_filter_scrubber_l270')
       const leftEdge = (SCREEN_W - expandedW) / 2;
       const idx = Math.max(0, Math.min(maxIdx, Math.floor((e.absoluteX - leftEdge) / itemW)));
       highlightX.value = idx * itemW;
       runOnJS(handleFilterChange)(idx);
     })
     .onFinalize(() => {
+posthog.capture('fn_filter_scrubber_l276')
       runOnJS(scheduleCollapse)();
     });
 

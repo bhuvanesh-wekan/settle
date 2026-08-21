@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Settle Up Screen
  * 
@@ -45,6 +47,7 @@ interface SettleTarget {
 }
 
 export default function SettleUpScreen() {
+posthog.capture('fn_settleupscreen')
   const params = useLocalSearchParams<{
     friendId?: string;
     friendName?: string;
@@ -61,6 +64,7 @@ export default function SettleUpScreen() {
 
   // Block if offline
   useEffect(() => {
+posthog.capture('fn_settle_up_l63')
     if (!isOnline) {
       Alert.alert(
         'No Connection',
@@ -72,6 +76,7 @@ export default function SettleUpScreen() {
 
   // Track screen view and settle up started
   useEffect(() => {
+posthog.capture('fn_settle_up_l74')
     const entryPoint = params.friendId ? 'friend_detail' : 'home';
     Analytics.trackScreen('settle_up', { entry_point: entryPoint });
     Analytics.track(SETTLEMENT_EVENTS.SETTLE_UP_STARTED, {
@@ -101,12 +106,14 @@ export default function SettleUpScreen() {
 
   // Load friend details if coming from friend detail screen
   useEffect(() => {
+posthog.capture('fn_settle_up_l103')
     if (params.friendId && user) {
       loadFriendBalance(params.friendId);
     }
   }, [params.friendId, user]);
 
   const loadFriendBalance = async (friendId: string) => {
+posthog.capture('fn_loadfriendbalance')
     if (!user) return;
     
     setBalanceLoading(true);
@@ -146,6 +153,7 @@ export default function SettleUpScreen() {
 
   // Search for friends with non-zero balances
   const searchFriendsWithBalance = useCallback(async (query: string) => {
+posthog.capture('fn_settle_up_l148')
     if (!user) return;
     
     setIsSearching(true);
@@ -183,6 +191,7 @@ export default function SettleUpScreen() {
       // Unique users
       const uniqueUsers = new Map<string, UserSummary>();
       otherMembers.forEach((m) => {
+posthog.capture('fn_settle_up_l185')
         if (!uniqueUsers.has(m.user_id)) {
           uniqueUsers.set(m.user_id, m.users as unknown as UserSummary);
         }
@@ -227,6 +236,7 @@ export default function SettleUpScreen() {
 
   // Initial load for search mode
   useEffect(() => {
+posthog.capture('fn_settle_up_l229')
     if (isSearchMode && user) {
       searchFriendsWithBalance('');
     }
@@ -234,8 +244,10 @@ export default function SettleUpScreen() {
 
   // Handle search
   useEffect(() => {
+posthog.capture('fn_settle_up_l236')
     if (isSearchMode) {
       const timer = setTimeout(() => {
+posthog.capture('fn_settle_up_l238')
         searchFriendsWithBalance(searchQuery);
       }, 300);
       return () => clearTimeout(timer);
@@ -243,6 +255,7 @@ export default function SettleUpScreen() {
   }, [searchQuery, isSearchMode, searchFriendsWithBalance]);
 
   const handleSelectTarget = (target: SettleTarget) => {
+posthog.capture('fn_handleselecttarget')
     hapticLight();
     
     // Track friend selection
@@ -261,6 +274,7 @@ export default function SettleUpScreen() {
   };
 
   const handleBack = () => {
+posthog.capture('fn_handleback')
     if (selectedTarget && isSearchMode === false && !params.friendId) {
       // Go back to search
       setSelectedTarget(null);
@@ -272,6 +286,7 @@ export default function SettleUpScreen() {
   };
 
   const handleSubmit = async () => {
+posthog.capture('fn_handlesubmit')
     if (!selectedTarget || !user) return;
 
     const parsedAmount = parseFloat(amount);
@@ -344,11 +359,13 @@ export default function SettleUpScreen() {
 
 
   const formatBalance = (balance: number) => {
+posthog.capture('fn_formatbalance')
     const absBalance = Math.abs(balance).toFixed(2);
     return `₹${absBalance}`;
   };
 
   const getBalanceText = (balance: number) => {
+posthog.capture('fn_getbalancetext')
     if (balance > 0) return 'owes you';
     if (balance < 0) return 'you owe';
     return 'settled up';
@@ -426,6 +443,7 @@ export default function SettleUpScreen() {
 
   // Render settlement form
   const renderSettlementForm = () => {
+posthog.capture('fn_rendersettlementform')
     if (!selectedTarget) return null;
 
     const balance = selectedTarget.balance;

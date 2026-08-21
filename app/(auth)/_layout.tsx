@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Auth Layout
  * 
@@ -15,6 +17,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { colors } from '@/constants/colors';
 
 export default function AuthLayout() {
+posthog.capture('fn_authlayout')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
 

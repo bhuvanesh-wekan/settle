@@ -1,5 +1,6 @@
 import { SymbolView, SymbolViewProps, SymbolWeight } from 'expo-symbols';
 import { StyleProp, ViewStyle } from 'react-native';
+import posthog from 'posthog-react-native'
 
 export function IconSymbol({
   name,
@@ -14,6 +15,7 @@ export function IconSymbol({
   style?: StyleProp<ViewStyle>;
   weight?: SymbolWeight;
 }) {
+posthog.capture('fn_iconsymbol')
   return (
     <SymbolView
       weight={weight}
