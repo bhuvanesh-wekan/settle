@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Offline Banner
  * 
@@ -12,6 +14,7 @@ import { MotiView } from 'moti';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 export function OfflineBanner() {
+posthog.capture('fn_offlinebanner')
   const { pendingCount, syncStatus, lastSyncTime } = useSync();
 
   // Format last sync text
@@ -52,6 +55,7 @@ export function OfflineBanner() {
  * Small indicator for headers/navigation.
  */
 export function OfflineIndicator() {
+posthog.capture('fn_offlineindicator')
   const { isOnline, pendingCount } = useSync();
 
   if (isOnline && pendingCount === 0) return null;
@@ -78,6 +82,7 @@ export function OfflineIndicator() {
  * Shows on items that are pending sync.
  */
 export function PendingBadge({ compact = false }: { compact?: boolean }) {
+posthog.capture('fn_pendingbadge')
   if (compact) {
     return (
       <View style={styles.pendingBadgeCompact}>
@@ -100,6 +105,7 @@ export function PendingBadge({ compact = false }: { compact?: boolean }) {
  * Button to manually trigger sync.
  */
 export function SyncStatusButton() {
+posthog.capture('fn_syncstatusbutton')
   const { isOnline, pendingCount, syncStatus, sync } = useSync();
 
   if (!isOnline || pendingCount === 0) return null;
@@ -133,6 +139,7 @@ export function SyncStatusButton() {
  * Use this on individual screens to indicate data may be stale.
  */
 export function StaleDataNotice({ style }: { style?: object }) {
+posthog.capture('fn_staledatanotice')
   const { isOnline } = useSync();
 
   // Don't show if online

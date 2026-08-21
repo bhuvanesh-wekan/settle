@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * About Screen
  * 
@@ -24,6 +26,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { hapticLight } from '@/lib/haptics';
 
 export default function AboutScreen() {
+posthog.capture('fn_aboutscreen')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
 
@@ -36,15 +39,18 @@ export default function AboutScreen() {
   const buildVersion = Constants.expoConfig?.ios?.buildNumber || Constants.expoConfig?.android?.versionCode?.toString() || '1';
 
   const handleBack = () => {
+posthog.capture('fn_handleback')
     router.back();
   };
 
   const handleLink = (url: string) => {
+posthog.capture('fn_handlelink')
     hapticLight();
     Linking.openURL(url);
   };
 
   const handleEmail = () => {
+posthog.capture('fn_handleemail')
     hapticLight();
     Linking.openURL('mailto:singhsandhusatnam@icloud.com?subject=Settle App Support');
   };
@@ -111,6 +117,7 @@ export default function AboutScreen() {
           <Pressable
             style={[styles.linkItem, styles.linkItemLast]}
             onPress={() => {
+posthog.capture('fn_about_l113')
               hapticLight();
               Alert.alert('Coming Soon', 'FAQ is on the way!', [{ text: 'OK' }]);
             }}

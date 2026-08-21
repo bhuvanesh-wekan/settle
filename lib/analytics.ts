@@ -25,6 +25,7 @@ let posthogClient: PostHog | null = null;
  * Call this from a component that has access to usePostHog hook
  */
 export function setPostHogClient(client: PostHog | null): void {
+posthog.capture('fn_setposthogclient')
   posthogClient = client;
   if (client && __DEV__) {
     console.log('[Analytics] PostHog client initialized');
@@ -35,6 +36,7 @@ export function setPostHogClient(client: PostHog | null): void {
  * Track an event with optional properties
  */
 export function track(eventName: string, properties?: Record<string, unknown>): void {
+posthog.capture('fn_track')
   if (!posthogClient) {
     if (__DEV__) {
       console.log('[Analytics] Track (client not set):', eventName, properties);
@@ -71,6 +73,7 @@ export function identify(
     [key: string]: unknown;
   }
 ): void {
+posthog.capture('fn_identify')
   if (!posthogClient) {
     if (__DEV__) {
       console.log('[Analytics] Identify (client not set):', userId, properties);
@@ -89,6 +92,7 @@ export function identify(
  * Set or update user properties without changing identity
  */
 export function setUserProperties(properties: Record<string, unknown>): void {
+posthog.capture('fn_setuserproperties')
   if (!posthogClient) return;
 
   posthogClient.capture('$set', {
@@ -105,6 +109,7 @@ export function setUserProperties(properties: Record<string, unknown>): void {
  * Useful for properties like first_seen_at, signup_source, etc.
  */
 export function setUserPropertiesOnce(properties: Record<string, unknown>): void {
+posthog.capture('fn_setuserpropertiesonce')
   if (!posthogClient) return;
 
   posthogClient.capture('$set', {
@@ -121,6 +126,7 @@ export function setUserPropertiesOnce(properties: Record<string, unknown>): void
  * Unlinks future events from the current user
  */
 export function reset(): void {
+posthog.capture('fn_reset')
   if (!posthogClient) {
     if (__DEV__) {
       console.log('[Analytics] Reset (client not set)');
@@ -140,6 +146,7 @@ export function reset(): void {
  * Convenience wrapper for screen navigation tracking
  */
 export function trackScreen(screenName: string, properties?: Record<string, unknown>): void {
+posthog.capture('fn_trackscreen')
   track('screen_viewed', {
     screen_name: screenName,
     ...properties,
@@ -150,6 +157,7 @@ export function trackScreen(screenName: string, properties?: Record<string, unkn
  * Check if a feature flag is enabled for the current user
  */
 export async function isFeatureEnabled(flagKey: string): Promise<boolean> {
+posthog.capture('fn_isfeatureenabled')
   if (!posthogClient) return false;
 
   try {
@@ -164,6 +172,7 @@ export async function isFeatureEnabled(flagKey: string): Promise<boolean> {
  * Get the payload of a feature flag
  */
 export async function getFeatureFlagPayload(flagKey: string): Promise<unknown> {
+posthog.capture('fn_getfeatureflagpayload')
   if (!posthogClient) return null;
 
   try {
@@ -178,6 +187,7 @@ export async function getFeatureFlagPayload(flagKey: string): Promise<unknown> {
  * Call after user identification or when flags might have changed
  */
 export async function reloadFeatureFlags(): Promise<void> {
+posthog.capture('fn_reloadfeatureflags')
   if (!posthogClient) return;
 
   try {
@@ -195,6 +205,7 @@ export async function reloadFeatureFlags(): Promise<void> {
  * Useful before app backgrounding or on critical events
  */
 export async function flush(): Promise<void> {
+posthog.capture('fn_flush')
   if (!posthogClient) return;
 
   try {
@@ -212,6 +223,7 @@ export async function flush(): Promise<void> {
  * Use sparingly - prefer the utility functions above
  */
 export function getPostHogClient(): PostHog | null {
+posthog.capture('fn_getposthogclient')
   return posthogClient;
 }
 

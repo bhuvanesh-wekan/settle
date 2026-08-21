@@ -13,6 +13,7 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 import { useSync } from '@/contexts/sync-context';
 import { Analytics } from '@/lib/analytics';
 import { NAV_EVENTS } from '@/lib/analytics-events';
+import posthog from 'posthog-react-native'
 
 /** Bounces to 115 % scale on focus — spring matches the FilterScrubber feel. */
 function AnimatedTabIcon({
@@ -24,6 +25,7 @@ function AnimatedTabIcon({
   color: string;
   focused: boolean;
 }) {
+posthog.capture('fn_animatedtabicon')
   return (
     <MotiView
       animate={{ scale: focused ? 1.18 : 1 }}
@@ -35,6 +37,7 @@ function AnimatedTabIcon({
 }
 
 export default function TabLayout() {
+posthog.capture('fn_tablayout')
   const colorScheme = useColorScheme() ?? 'light';
   const isDark = colorScheme === 'dark';
   const insets = useSafeAreaInsets();
@@ -75,6 +78,7 @@ export default function TabLayout() {
         }}
         screenListeners={{
           tabPress: (e) => {
+posthog.capture('fn_tabpress')
             const routeName = e.target?.split('-')[0];
             const eventMap: Record<string, string> = {
               index: NAV_EVENTS.TAB_HOME_VIEWED,

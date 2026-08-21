@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * PeopleSearchSheet
  *
@@ -82,6 +84,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
     },
     ref
   ) => {
+posthog.capture('fn_people_search_sheet_l71')
     const colorScheme = useColorScheme() ?? 'light';
     const isDark = colorScheme === 'dark';
     const snapPoints = useMemo(() => ['90%'], []);
@@ -95,12 +98,14 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
       useEnrichedContacts();
 
     useEffect(() => {
+posthog.capture('fn_people_search_sheet_l97')
       loadInitialData();
     }, [loadInitialData]);
 
     // ── Filtered list ─────────────────────────────────────────────────────────
 
     const listItems = useMemo<ListItem[]>(() => {
+posthog.capture('fn_people_search_sheet_l103')
       const q = searchQuery.trim().toLowerCase();
 
       const filteredGroups = showGroups
@@ -136,11 +141,13 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
     // ── Handlers ──────────────────────────────────────────────────────────────
 
     const handleSheetClose = useCallback(() => {
+posthog.capture('fn_people_search_sheet_l138')
       setSearchQuery('');
       onClose?.();
     }, [onClose]);
 
     const handleDonePress = useCallback(() => {
+posthog.capture('fn_people_search_sheet_l143')
       onDone?.();
       (ref as React.RefObject<BottomSheet>)?.current?.close();
     }, [onDone, ref]);
@@ -179,6 +186,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
 
     const renderContactRow = useCallback(
       (contact: EnrichedContact) => {
+posthog.capture('fn_people_search_sheet_l181')
         const isSelected = selectedIds?.has(contact.id) ?? false;
         const isMultiSelect = selectedIds !== undefined;
         const label = contact.phoneLabel
@@ -218,6 +226,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
 
     const renderItem = useCallback(
       ({ item, index }: { item: ListItem; index: number }) => {
+posthog.capture('fn_people_search_sheet_l220')
         if (item._type === 'sectionHeader') return renderSectionHeader(item.label);
         const delay = Math.min(index * 45, 280);
         const row = item._type === 'group'
@@ -237,6 +246,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
     );
 
     const keyExtractor = useCallback((item: ListItem, index: number) => {
+posthog.capture('fn_people_search_sheet_l239')
       if (item._type === 'sectionHeader') return `header-${index}`;
       if (item._type === 'group') return `group-${item.data.id}`;
       return `contact-${item.data.id}`;
@@ -256,6 +266,7 @@ export const PeopleSearchSheet = forwardRef<BottomSheet, PeopleSearchSheetProps>
         handleIndicatorStyle={{ backgroundColor: colors.gray[400] }}
         onClose={handleSheetClose}
         onAnimate={(fromIndex, toIndex) => {
+posthog.capture('fn_people_search_sheet_l258')
           if (toIndex === -1) onStartClose?.();
         }}
       >
