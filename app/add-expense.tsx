@@ -1,3 +1,5 @@
+import posthog from 'posthog-react-native'
+
 /**
  * Add / Edit Expense Screen
  *
@@ -56,6 +58,7 @@ import type { CurrencyCode, DbCategory, ExpenseFormData, GroupMember, SplitType 
 import { CURRENCIES } from '@/types/database';
 
 export default function AddExpenseScreen() {
+posthog.capture('fn_addexpensescreen')
   const params = useLocalSearchParams<{
     groupId?: string;
     friendId?: string;
@@ -93,6 +96,7 @@ export default function AddExpenseScreen() {
 
   // Block offline in create mode
   useEffect(() => {
+posthog.capture('fn_add_expense_l95')
     if (!isOnline && !isEditMode) {
       Alert.alert(
         'No Connection',
@@ -104,6 +108,7 @@ export default function AddExpenseScreen() {
 
   // Analytics
   useEffect(() => {
+posthog.capture('fn_add_expense_l106')
     if (isEditMode) return;
     const entryPoint = params.groupId ? 'group' : params.friendId ? 'friend' : contactsOnly ? 'friends_tab' : 'home';
     Analytics.trackScreen('add_expense', { entry_point: entryPoint });
@@ -122,11 +127,13 @@ export default function AddExpenseScreen() {
   const bottomSheetRef = useRef<BottomSheet>(null);
   const hasSelectedTargetRef = useRef(hasPreselection || isEditMode);
   useEffect(() => { hasSelectedTargetRef.current = hasSelectedTarget; }, [hasSelectedTarget]);
+posthog.capture('fn_add_expense_l124')
 
   // Expand search sheet when visible (initial open + after clearing selection).
   // PeopleSearchSheet is only mounted while `!hasSelectedTarget` so a closed BottomSheet
   // (index -1) never sits on top of the form on Android (touch-blocking bug).
   useEffect(() => {
+posthog.capture('fn_add_expense_l129')
     if (!isSearchMode || hasSelectedTarget) return;
     const timer = setTimeout(() => bottomSheetRef.current?.expand(), 150);
     return () => clearTimeout(timer);
@@ -167,6 +174,7 @@ export default function AddExpenseScreen() {
 
   // Pre-fill from existing single expense when editing
   useEffect(() => {
+posthog.capture('fn_add_expense_l169')
     if (!params.expenseId || !existingExpense || hasPrefilledFromExpense) return;
     setAmount(existingExpense.amount.toString());
     setDescription(existingExpense.description);
@@ -180,6 +188,7 @@ export default function AddExpenseScreen() {
 
   // Pre-fill from grouped expense when editing (parent description = eg.description, Part 1 = lines[0].description)
   useEffect(() => {
+posthog.capture('fn_add_expense_l182')
     if (!isEditModeGrouped || !expenseGroup || hasPrefilledFromGroup) return;
     const { group: eg, lines } = expenseGroup;
     setGroupDescription(eg.description);
@@ -207,6 +216,7 @@ export default function AddExpenseScreen() {
 
   // Group selected from sheet
   const handleSelectGroup = useCallback((g: SearchResultGroup) => {
+posthog.capture('fn_add_expense_l209')
     Keyboard.dismiss();
     // Mark selected immediately so onStartClose doesn't trigger router.back().
     hasSelectedTargetRef.current = true;
@@ -229,6 +239,7 @@ export default function AddExpenseScreen() {
 
   // Contact selected from sheet
   const handleSelectContact = useCallback(async (contact: EnrichedContact) => {
+posthog.capture('fn_add_expense_l231')
     setHasSelectedTarget(true);
     Analytics.track(EXPENSE_EVENTS.ADD_EXPENSE_CONTACT_SELECTED, { is_existing_user: !!contact.userId });
     setSelectedFriendName(contact.name);
@@ -264,6 +275,7 @@ export default function AddExpenseScreen() {
   }, []);
 
   const handleClearSelection = useCallback(() => {
+posthog.capture('fn_add_expense_l266')
     setHasSelectedTarget(false);
     setResolvedGroupId(undefined);
     setSelectedFriendId(undefined);
@@ -275,7 +287,9 @@ export default function AddExpenseScreen() {
 
   // Find or create direct group for friend expenses
   useEffect(() => {
+posthog.capture('fn_add_expense_l277')
     const setup = async () => {
+posthog.capture('fn_setup')
       const friendId = selectedFriendId || params.friendId;
       if (friendId && user && hasSelectedTarget && !resolvedGroupId) {
         const directGroupId = await findOrCreateDirectGroup(friendId);
@@ -287,6 +301,7 @@ export default function AddExpenseScreen() {
 
   // Initialize form with group defaults (skipped in edit mode once pre-filled)
   useEffect(() => {
+posthog.capture('fn_add_expense_l289')
     if (isEditMode) return;
     if (group) {
       setCurrency(group.currency);
@@ -311,22 +326,26 @@ export default function AddExpenseScreen() {
   );
 
   const splitAmounts = useMemo(() => {
+posthog.capture('fn_add_expense_l313')
     const total = parseFloat(amount) || 0;
     if (total <= 0 || splitBetween.length === 0) return {};
     const perPerson = total / splitBetween.length;
     const result: Record<string, number> = {};
     splitBetween.forEach((uid) => { result[uid] = Math.round(perPerson * 100) / 100; });
+posthog.capture('fn_add_expense_l318')
     return result;
   }, [amount, splitBetween]);
 
   // Total for grouped expense (first line amount + extra lines)
   const totalAmount = useMemo(() => {
+posthog.capture('fn_add_expense_l323')
     const first = parseFloat(amount) || 0;
     const rest = extraLines.reduce((sum, line) => sum + (parseFloat(line.amount) || 0), 0);
     return first + rest;
   }, [amount, extraLines]);
 
   const handleAddMoreExpense = useCallback(() => {
+posthog.capture('fn_add_expense_l329')
     hapticSelection();
     // Value in main description becomes Part 1; parent/group description gets that value so both are set
     setGroupDescription((prev) => prev || description);
@@ -335,7 +354,9 @@ export default function AddExpenseScreen() {
   }, [group?.members, user, description]);
 
   const updateExtraLine = useCallback((index: number, updates: Partial<{ description: string; amount: string; splitBetween: string[]; notes: string }>) => {
+posthog.capture('fn_add_expense_l337')
     setExtraLines((prev) => {
+posthog.capture('fn_add_expense_l338')
       const next = [...prev];
       next[index] = { ...next[index], ...updates };
       return next;
@@ -343,12 +364,14 @@ export default function AddExpenseScreen() {
   }, []);
 
   const removeExtraLine = useCallback((index: number) => {
+posthog.capture('fn_add_expense_l345')
     hapticSelection();
     setExtraLines((prev) => prev.filter((_, i) => i !== index));
   }, []);
 
   // When in grouped layout, removing Part 1 promotes first extra line to main form (Part 1)
   const removePartOne = useCallback(() => {
+posthog.capture('fn_add_expense_l351')
     if (extraLines.length === 0) return;
     hapticSelection();
     const first = extraLines[0];
@@ -363,7 +386,9 @@ export default function AddExpenseScreen() {
   const isGroupedLayout = extraLines.length > 0;
 
   const toggleExtraLineSplit = useCallback((lineIndex: number, userId: string) => {
+posthog.capture('fn_add_expense_l365')
     setExtraLines((prev) => {
+posthog.capture('fn_add_expense_l366')
       const line = prev[lineIndex];
       if (!line) return prev;
       if (line.splitBetween.includes(userId)) {
@@ -393,6 +418,7 @@ export default function AddExpenseScreen() {
   const activeSheetRef = useRef<'currency' | 'category' | 'paidBy' | null>(null);
 
   const openSheet = useCallback((type: 'currency' | 'category' | 'paidBy') => {
+posthog.capture('fn_add_expense_l395')
     Keyboard.dismiss();
     hapticSelection();
     activeSheetRef.current = type;
@@ -401,15 +427,19 @@ export default function AddExpenseScreen() {
   }, []);
 
   const closeSheet = useCallback(() => {
+posthog.capture('fn_add_expense_l403')
     pickerSheetRef.current?.close();
   }, []);
 
   // Open picker after mount so the BottomSheet ref exists (first open + remount after unmount).
   useEffect(() => {
+posthog.capture('fn_add_expense_l408')
     if (!pickerSheetMounted || activeSheet == null) return;
     let cancelled = false;
     const frame = requestAnimationFrame(() => {
+posthog.capture('fn_add_expense_l411')
       requestAnimationFrame(() => {
+posthog.capture('fn_add_expense_l412')
         if (cancelled) return;
         const type = activeSheetRef.current;
         if (!type) return;
@@ -421,6 +451,7 @@ export default function AddExpenseScreen() {
       });
     });
     return () => {
+posthog.capture('fn_add_expense_l423')
       cancelled = true;
       cancelAnimationFrame(frame);
     };
@@ -434,6 +465,7 @@ export default function AddExpenseScreen() {
   );
 
   const filteredCurrencies = useMemo(() => {
+posthog.capture('fn_add_expense_l436')
     const q = currencySearch.toLowerCase().trim();
     return Object.entries(CURRENCIES).filter(
       ([code, { name }]) => !q || code.toLowerCase().includes(q) || name.toLowerCase().includes(q)
@@ -441,6 +473,7 @@ export default function AddExpenseScreen() {
   }, [currencySearch]);
 
   const validateForm = (): boolean => {
+posthog.capture('fn_validateform')
     const newErrors: Record<string, string> = {};
     if (!hasSelectedTarget) newErrors.target = 'Select a group or contact';
     if (isGroupedLayout) {
@@ -459,6 +492,7 @@ export default function AddExpenseScreen() {
     if (extraLines.length > 0) {
       const partNum = (idx: number) => idx + 2;
       extraLines.forEach((line, idx) => {
+posthog.capture('fn_add_expense_l461')
         if (!line.description.trim()) newErrors[`extraDesc_${idx}`] = `Part ${partNum(idx)} description is required`;
         const lineAmt = parseFloat(line.amount);
         if (!line.amount || isNaN(lineAmt) || lineAmt <= 0) newErrors[`extraAmount_${idx}`] = `Part ${partNum(idx)} amount is required`;
@@ -474,6 +508,7 @@ export default function AddExpenseScreen() {
   };
 
   const handleSubmit = async () => {
+posthog.capture('fn_handlesubmit')
     if (!validateForm()) return;
     setIsSubmitting(true);
 
@@ -669,7 +704,9 @@ export default function AddExpenseScreen() {
   };
 
   const toggleMemberInSplit = (userId: string) => {
+posthog.capture('fn_togglememberinsplit')
     setSplitBetween((prev) => {
+posthog.capture('fn_add_expense_l672')
       if (prev.includes(userId)) {
         const newList = prev.filter((id) => id !== userId);
         if (newList.length === 0) { hapticWarning(); return prev; }
@@ -859,6 +896,7 @@ export default function AddExpenseScreen() {
                     <View style={styles.amountRow}>
                       <Pressable
                         onPress={() => {
+posthog.capture('fn_add_expense_l861')
                           Alert.alert(
                             'Coming Soon',
                             'Support for other currencies is on the way!',
@@ -945,6 +983,7 @@ export default function AddExpenseScreen() {
                     </Text>
                     <View style={[styles.splitList, { backgroundColor: cardBg }]}>
                       {(group?.members || []).map((member, idx) => {
+posthog.capture('fn_add_expense_l947')
                         const isSelected = splitBetween.includes(member.user_id);
                         const splitAmount = splitAmounts[member.user_id];
                         const isLast = idx === (group?.members.length ?? 0) - 1;
@@ -1077,6 +1116,7 @@ export default function AddExpenseScreen() {
                     </Text>
                     <Pressable
                       onPress={() => {
+posthog.capture('fn_add_expense_l1079')
                         Alert.alert('Coming Soon', 'Support for other currencies is on the way!', [{ text: 'OK' }]);
                       }}
                       style={({ pressed }) => [styles.currencyPillSmall, { borderColor, opacity: pressed ? 0.7 : 1 }]}
@@ -1134,6 +1174,7 @@ export default function AddExpenseScreen() {
                     )}
                     <View style={[styles.splitList, { backgroundColor: isDark ? colors.gray[800] : colors.gray[50] }]}>
                       {(group?.members || []).map((member, idx) => {
+posthog.capture('fn_add_expense_l1136')
                         const isSelected = splitBetween.includes(member.user_id);
                         const splitAmount = splitAmounts[member.user_id];
                         const isLast = idx === (group?.members.length ?? 0) - 1;
@@ -1230,6 +1271,7 @@ export default function AddExpenseScreen() {
                   </Text>
                   <View style={[styles.splitList, { backgroundColor: isDark ? colors.gray[800] : colors.gray[50] }]}>
                     {(group?.members || []).map((member, mi) => {
+posthog.capture('fn_add_expense_l1232')
                       const isSelected = line.splitBetween.includes(member.user_id);
                       const lineAmt = line.splitBetween.length > 0 ? (parseFloat(line.amount) || 0) / line.splitBetween.length : 0;
                       const splitAmount = isSelected ? Math.round(lineAmt * 100) / 100 : 0;
@@ -1339,6 +1381,7 @@ export default function AddExpenseScreen() {
           snapPoints={['50%', '75%']}
           enablePanDownToClose
           onChange={(index) => {
+posthog.capture('fn_add_expense_l1341')
             if (index === -1) {
               setCurrencySearch('');
               // Remove closed sheet from tree after close animation — avoids @gorhom/bottom-sheet
@@ -1389,6 +1432,7 @@ export default function AddExpenseScreen() {
                       { opacity: pressed ? 0.75 : 1 },
                     ]}
                     onPress={() => {
+posthog.capture('fn_add_expense_l1391')
                       hapticSelection();
                       setCurrency(code as CurrencyCode);
                       closeSheet();
@@ -1417,6 +1461,7 @@ export default function AddExpenseScreen() {
                     { opacity: pressed ? 0.75 : 1 },
                   ]}
                   onPress={() => { hapticSelection(); setSelectedCategory(null); closeSheet(); }}
+posthog.capture('fn_add_expense_l1419')
                 >
                   <Text style={[styles.categorySheetEmoji, { color: secondaryTextColor }]}>—</Text>
                   <Text
@@ -1435,6 +1480,7 @@ export default function AddExpenseScreen() {
                       { opacity: pressed ? 0.75 : 1, transform: [{ scale: pressed ? 0.95 : 1 }] },
                     ]}
                     onPress={() => { hapticSelection(); setSelectedCategory(cat); closeSheet(); }}
+posthog.capture('fn_add_expense_l1437')
                   >
                     <Text style={styles.categorySheetEmoji}>{cat.icon}</Text>
                     <Text
@@ -1462,6 +1508,7 @@ export default function AddExpenseScreen() {
                   { opacity: pressed ? 0.8 : 1 },
                 ]}
                 onPress={() => { hapticSelection(); setPaidBy(member.user_id); closeSheet(); }}
+posthog.capture('fn_add_expense_l1464')
               >
                 <View style={styles.sheetItemLeft}>
                   <Avatar user={member.user} size={36} style={{ marginRight: 12 }} />
@@ -1485,6 +1532,7 @@ export default function AddExpenseScreen() {
             onGroupSelect={handleSelectGroup}
             onContactSelect={handleSelectContact}
             onStartClose={() => {
+posthog.capture('fn_add_expense_l1487')
               if (!hasSelectedTargetRef.current) {
                 setTimeout(() => router.back(), 100);
               }

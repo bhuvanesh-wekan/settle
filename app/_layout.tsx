@@ -21,15 +21,18 @@ import {
   usePostHog
 } from '@/lib/analytics';
 import { queryClient } from '@/lib/query-client';
+import posthog from 'posthog-react-native'
 
 /**
  * Component that captures the PostHog client and makes it available
  * to the analytics utility functions outside of React components
  */
 function AnalyticsSetup({ children }: { children: React.ReactNode }) {
+posthog.capture('fn_analyticssetup')
   const posthog = usePostHog();
 
   useEffect(() => {
+posthog.capture('fn_layout_l32')
     if (posthog) {
       setPostHogClient(posthog);
     }
@@ -39,6 +42,7 @@ function AnalyticsSetup({ children }: { children: React.ReactNode }) {
 }
 
 function RootLayoutNav() {
+posthog.capture('fn_rootlayoutnav')
   const colorScheme = useColorScheme() ?? 'light';
   const { user, isLoading } = useAuth();
   const segments = useSegments();
@@ -48,6 +52,7 @@ function RootLayoutNav() {
   useRealtimeSync();
 
   useEffect(() => {
+posthog.capture('fn_layout_l50')
     if (isLoading) return;
 
     const inAuthGroup = segments[0] === '(auth)';
@@ -83,6 +88,7 @@ function RootLayoutNav() {
 }
 
 export default function RootLayout() {
+posthog.capture('fn_rootlayout')
   return (
     <PostHogProvider 
       apiKey={posthogApiKey} 
